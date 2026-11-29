@@ -56,7 +56,7 @@ export function ruleDraft(confirmed:CheckItem[],pending:CheckItem[],requests:str
  const lines=['말씀 주셔서 감사합니다.'];
  if(facts.length)lines.push(`지금까지 확인한 내용은 다음과 같습니다. ${facts.join(' / ')}.`);
  else lines.push('현재 관련 내용을 확인하고 있습니다.');
- if(pending.length)lines.push(`${pending.length}가지는 아직 확인 중이며, 확인되는 대로 다시 안내드리겠습니다.`);
+ if(pending.length&&facts.length)lines.push('나머지 부분은 확인 중이며, 확인되는 대로 다시 안내드리겠습니다.');
  if(requests.includes('상담 예약'))lines.push('상담을 원하시면 편하신 날짜와 시간대를 알려 주세요.');
  return lines.join(' ');
 }
@@ -65,8 +65,8 @@ export async function draftReply(category:string,summary:InquirySummary,checklis
  const pending=checklist.filter(c=>!c.confirmed||!c.answer.trim());
  const fallback=ruleDraft(confirmed,pending,requests);
  if(!useAi)return {draft:fallback,mode:'mock' as const};
- const r=await askModel('교사가 학부모에게 보낼 답장 초안을 씁니다. 교사 입장에서, 존중하는 말투로 3~5문장. 아래 [확인된 사실]만 사실로 쓰고, [확인 중]은 "확인 중"이라고만 언급하세요. 상대 학생이나 학부모의 의도를 단정하지 말고, 사과나 약속을 지어내지 마세요.',
-  `[문의 유형] ${categoryLabel(category)}\n[학부모 문의 요약] ${summary.heard}\n[요청] ${requests.join(', ')}\n[확인된 사실] ${confirmed.map(c=>`${c.question} ${c.answer}`).join(' / ')||'없음'}\n[확인 중] ${pending.map(c=>c.question).join(' / ')||'없음'}`);
+ const r=await askModel('교사가 학부모에게 보낼 답장 초안을 씁니다. 교사 입장에서, 존중하는 말투로 3~5문장. 아래 [확인된 사실]만 사실로 쓰세요. 아직 확인 중인 내용이 있으면 "나머지 부분은 확인 중이며, 확인되는 대로 다시 안내드리겠다"는 한 문장으로만 말하고, 교사 내부 점검 항목은 나열하지 마세요. 상대 학생이나 학부모의 의도를 단정하지 말고, 사과나 약속을 지어내지 마세요.',
+  `[문의 유형] ${categoryLabel(category)}\n[학부모 문의 요약] ${summary.heard}\n[요청] ${requests.join(', ')}\n[확인된 사실] ${confirmed.map(c=>c.answer.trim()).join(' / ')||'없음'}\n[확인 중인 항목 수] ${pending.length}`);
  return r.text?{draft:r.text,mode:'ai' as const}:{draft:fallback,mode:r.mode};
 }
 
