@@ -1,9 +1,9 @@
 'use client';
-import Link from 'next/link';import{usePathname}from'next/navigation';import{Home,MessageCircle,NotebookPen,ClipboardList,UserRound,MessagesSquare,ShieldCheck,ChevronRight,FlaskConical}from'lucide-react';
+import Link from 'next/link';import{usePathname}from'next/navigation';import{Home,MessageCircle,NotebookPen,ClipboardList,UserRound,MessagesSquare,Inbox,ShieldCheck,ChevronRight,FlaskConical}from'lucide-react';
 import type{Principal}from'@/lib/auth';
 export function Shell({user,demo,children}:{user:Principal;demo:boolean;children:React.ReactNode}){
  const path=usePathname();const teacher=user.role==='teacher';
- const tabs=teacher?[{href:'/home',icon:Home,label:'홈'},{href:'/chat',icon:MessageCircle,label:'AI 챗봇'},{href:'/diary',icon:NotebookPen,label:'교사 일지'},{href:'/reports',icon:ClipboardList,label:'AI 리포트'},{href:'/profile',icon:UserRound,label:'내 정보'}]:[{href:'/home',icon:Home,label:'홈'},{href:'/chat',icon:MessageCircle,label:'AI 챗봇'},{href:'/reports',icon:ClipboardList,label:'AI 리포트'},{href:'/messages',icon:MessagesSquare,label:'메시지·통화'},{href:'/profile',icon:UserRound,label:'내 정보'}];
+ const tabs=teacher?[{href:'/home',icon:Home,label:'홈'},{href:'/inquiries',icon:Inbox,label:'문의함'},{href:'/chat',icon:MessageCircle,label:'AI 챗봇'},{href:'/diary',icon:NotebookPen,label:'교사 일지'},{href:'/reports',icon:ClipboardList,label:'리포트'},{href:'/profile',icon:UserRound,label:'내 정보'}]:[{href:'/home',icon:Home,label:'홈'},{href:'/inquiries',icon:Inbox,label:'문의'},{href:'/chat',icon:MessageCircle,label:'AI 챗봇'},{href:'/messages',icon:MessagesSquare,label:'메시지'},{href:'/profile',icon:UserRound,label:'내 정보'}];
  return <div className="phone" data-role={user.role}>
   <a className="skip-link" href="#main-content">본문으로 건너뛰기</a><header className="px-5 pt-7 pb-4 bg-white border-b border-[#edf1ef] flex justify-between items-center">
    <div className="flex items-center gap-2"><div className={`rounded-[12px] p-2 ${teacher?'bg-[#def8eb] text-[#1c9267]':'bg-[#fff0e4] text-[#d86b2c]'}`}><ShieldCheck size={21}/></div><div><p className="font-extrabold tracking-[-.05em] text-xl">마음이음{demo&&<span className="text-[9px] text-muted ml-1.5 font-medium">DEMO</span>}</p><p className="text-[10px] text-muted">교사와 학부모를 잇는 따뜻한 대화</p></div></div>

@@ -29,6 +29,8 @@ model User {
   chats ChatMessage[]
   studentsAsTeacher Student[] @relation("TeacherStudents")
   studentsAsParent Student[] @relation("ParentStudents")
+  inquiriesAsParent Inquiry[] @relation("ParentInquiries")
+  inquiriesAsTeacher Inquiry[] @relation("TeacherInquiries")
 }
 model Session {
   id String @id @default(cuid())
@@ -48,6 +50,7 @@ model Student {
   parent User? @relation("ParentStudents", fields: [parentId], references: [id])
   diaries DiaryEntry[]
   reports Report[]
+  inquiries Inquiry[]
 }
 model DiaryEntry {
   id String @id @default(cuid())
@@ -156,4 +159,44 @@ model DemoState {
   id String @id @default("main")
   stage Int @default(0)
   updatedAt DateTime @updatedAt
+}
+
+// 스마트 문의 접수 → AI 상담·대응 가이드 → 상담 관리·이력
+// 민감한 내용(전해 들은 내용, 정리본, 체크리스트, 답변 초안, 상담 기록)은 암호화해 저장한다.
+model Inquiry {
+  id String @id @default(cuid())
+  parentId String
+  teacherId String
+  studentId String
+  category String
+  whenText String
+  whereText String
+  heard String
+  requestsJson String @default("[]")
+  summaryJson String @default("{}")
+  status String @default("new")
+  checklistJson String @default("[]")
+  replyDraft String @default("")
+  recordJson String @default("{}")
+  parentOpinion String?
+  consultAt DateTime?
+  followUpAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  parent User @relation("ParentInquiries", fields: [parentId], references: [id])
+  teacher User @relation("TeacherInquiries", fields: [teacherId], references: [id])
+  student Student @relation(fields: [studentId], references: [id])
+  events InquiryEvent[]
+  @@index([teacherId,status])
+  @@index([parentId,createdAt])
+}
+model InquiryEvent {
+  id String @id @default(cuid())
+  inquiryId String
+  actorId String?
+  type String
+  detail String @default("")
+  createdAt DateTime @default(now())
+  inquiry Inquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  @@index([inquiryId,createdAt])
 }
