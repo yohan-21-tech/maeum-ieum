@@ -8,6 +8,8 @@ export function consentRecord(value:z.infer<typeof consentSchema>){
 export function validAiConsent(json:string){
  try{const c=JSON.parse(json);return c.privacy===true&&c.conversation===true&&c.emotion===true&&c.ai===true&&c.version===CONSENT_VERSION&&typeof c.updatedAt==='string'&&Number.isFinite(Date.parse(c.updatedAt))&&c.withdrawnAt===null;}catch{return false;}
 }
+// 발표·체험용 빠른 시작: 방문자마다 따로 만든 가상 계정으로만 동작한다. ENABLE_TRIAL=0이면 끈다.
+export function trialEnabled(){return process.env.ENABLE_TRIAL!=='0'||demoEnabled();}
 export function demoEnabled(){return process.env.ENABLE_DEMO==='1'&&(process.env.NODE_ENV!=='production'||process.env.ALLOW_PUBLIC_DEMO==='1');}
 export const messageSchema=z.object({toId:z.string().min(1).max(100),original:z.string().trim().min(1).max(4000),refined:z.string().trim().min(1).max(4000).optional(),humanApproved:z.literal(true),confirmedWarning:z.boolean().optional()}).strict();
 export const validDate=z.string().min(10).max(40).refine(v=>/^\d{4}-\d{2}-\d{2}(T.*)?$/.test(v)&&Number.isFinite(Date.parse(v)),'유효한 날짜가 필요합니다.');
